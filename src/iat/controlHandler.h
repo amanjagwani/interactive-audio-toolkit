@@ -352,7 +352,7 @@ inline void sendCurrentSteps()
     }
 }
 
-inline void sendSettings()
+inline void sendSensorSettings()
 {
     for (auto &pair : sensorMap)
     {
@@ -457,7 +457,10 @@ inline void sendOutputSettings()
         }
         sendMessage(doc);
     }
+}
 
+inline void sendGlobalSettings()
+{
     JsonDocument doc;
     doc["macAddress"] = deviceMac;
     JsonObject g = doc["globalSettings"].to<JsonObject>();
@@ -625,8 +628,9 @@ inline void loadSettings(fs::FS &fs)
         }
     }
     Serial.println("Settings loaded");
-    sendSettings();
+    sendSensorSettings();
     sendOutputSettings();
+    sendGlobalSettings();
 }
 
 inline void setupControlHandlersForOutput(Output *output)
@@ -854,8 +858,9 @@ inline void setupAllControlHandlers()
         deviceTriggerRate.trigRatePriorityLevel = value.as<int8_t>();
     };
     controlHandlers["requestSettings"] = [](JsonVariant) {
-        sendSettings();
+        sendSensorSettings();
         sendOutputSettings();
+        sendGlobalSettings();
     };
     for (auto &pair : outputMap)
     {
