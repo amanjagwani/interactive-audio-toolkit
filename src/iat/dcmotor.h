@@ -25,12 +25,13 @@ class DCMotor : public Output
 
     void process(bool click)
     {
-        if (!seqConfig)
+        SequencerConfig *config = seqConfig;
+        if (!config)
         {
             return;
         }
         seqTrig = getSubDivTrig(click);
-        bool gate = sequencer.updateStepAndGate(seqTrig, seqConfig.load()->getSequencerActive());
+        bool gate = sequencer.updateStepAndGate(seqTrig, config->getSequencerActive());
 
         if (gate)
         {

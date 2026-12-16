@@ -92,6 +92,11 @@ class Sequencer
                 break;
 
             case Mode::RANDOM:
+                if (numActiveSteps < 2)
+                {
+                    currentStep = 0;
+                    break;
+                }
                 int8_t nextStep;
                 do
                 {

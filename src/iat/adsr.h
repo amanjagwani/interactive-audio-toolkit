@@ -78,7 +78,7 @@ class ADSR
             }
             else
             {
-                if (m_state != State::RELEASE || m_state != State::IDLE)
+                if (m_state != State::RELEASE && m_state != State::IDLE)
                 {
                     m_state = State::RELEASE;
                 }

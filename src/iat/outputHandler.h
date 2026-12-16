@@ -85,6 +85,10 @@ class OutputHandler
 
     void setOutput(Output *newOut)
     {
+        if (output && output != newOut && output->getSeqConfig() == seqConfig)
+        {
+            output->clearSeqConfig();
+        }
         output = newOut;
         if (output != nullptr && seqConfig != nullptr)
         {

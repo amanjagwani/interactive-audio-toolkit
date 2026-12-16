@@ -25,6 +25,7 @@ class Output
     std::atomic<SequencerConfig *> seqConfig;
     Output(uint16_t defaultBpm, uint8_t defaultSubDiv, const char *idNum) : bpm(defaultBpm),
                                                                             sequencer(defaultBpm),
+                                                                            noteDuration(60.0f * defaultSubDiv / defaultBpm),
                                                                             counter(0),
                                                                             seqConfig(nullptr), id(idNum)
     {
@@ -68,6 +69,11 @@ class Output
         sequencer.setVelocity(index, value);
     }
 
+    void clearSeqConfig()
+    {
+        seqConfig = nullptr;
+    }
+
     SequencerConfig *getSeqConfig()
     {
         return seqConfig;
@@ -102,8 +108,8 @@ class Output
         }
         else if (click)
         {
-            counter = (counter + 1) % 128;
-            seqTrig = (click && counter % config->getSubDiv() == 0);
+            counter = (counter + 1) % config->getSubDiv();
+            seqTrig = (counter == 0);
         }
         else
         {

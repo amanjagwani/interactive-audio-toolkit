@@ -14,6 +14,7 @@ class Metro
     std::atomic<bool> isRunning;
     std::atomic<float> millisPerBeat;
     std::atomic<bool> click;
+    std::atomic<uint32_t> clickCount{0};
     std::atomic<int> bpm;
 
   public:
@@ -46,10 +47,13 @@ class Metro
 
     bool getClick()
     {
-        if (isRunning && (millis() - lastClick) >= millisPerBeat)
+        unsigned long now = millis();
+        if (isRunning && (now - lastClick) >= millisPerBeat)
         {
             click = 1;
-            lastClick = millis();
+            unsigned long next = lastClick + (unsigned long)millisPerBeat;
+            lastClick = (now - next >= (unsigned long)millisPerBeat) ? now : next;
+            clickCount.store(clickCount.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed);
         }
         else
         {
@@ -57,6 +61,17 @@ class Metro
         }
 
         return click;
+    }
+
+    bool clickSince(uint32_t &lastSeen)
+    {
+        uint32_t count = clickCount.load(std::memory_order_relaxed);
+        if (count == lastSeen)
+        {
+            return false;
+        }
+        lastSeen = count;
+        return true;
     }
 
     void stop()

@@ -44,13 +44,14 @@ class FmSynth : public Output
 
     const double *process(bool click)
     {
-        if (!seqConfig)
+        SequencerConfig *config = seqConfig;
+        if (!config)
         {
             return nullptr;
         }
         seqTrig = getSubDivTrig(click);
 
-        bool gate = sequencer.updateStepAndGate(seqTrig, seqConfig.load()->getSequencerActive());
+        bool gate = sequencer.updateStepAndGate(seqTrig, config->getSequencerActive());
         freq = midiNoteToFrequency(sequencer.getCurrentPitch()) + 0.5;
         if (freq < 4.0)
         {

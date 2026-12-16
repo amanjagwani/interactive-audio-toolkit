@@ -76,7 +76,6 @@ void setup()
     setupMetroControlHandlers(metro);
     webSetup();
     setupGlobalActivations("UTC0");
-    loadSettings(LittleFS);
     bool apMode = WiFi.getMode() == WIFI_AP;
     Serial.printf("UI at http://%s (%s)\n",
                   (apMode ? WiFi.softAPIP() : WiFi.localIP()).toString().c_str(),
@@ -86,11 +85,11 @@ void setup()
 
     // Sequence 1 triggered by sensor on ADC
     const uint16_t pitchVals1[8] = {60, 64, 67, 65, 60, 72, 48, 67};
-    const float velVals1[8] = {60, 120, 40, 87, 127, 20, 30, 90};
+    const float velVals1[8] = {0.47f, 0.94f, 0.31f, 0.69f, 1.0f, 0.16f, 0.24f, 0.71f};
 
     // Sequence 2 triggered by Lidar sensor
     const uint16_t pitchVals2[8] = {40, 44, 47, 45, 40, 62, 28, 47};
-    const float velVals2[8] = {60, 120, 40, 87, 127, 20, 30, 90};
+    const float velVals2[8] = {0.47f, 0.94f, 0.31f, 0.69f, 1.0f, 0.16f, 0.24f, 0.71f};
 
     // Set sequencer parameters for ADC sensor low threshold
     sensorConfigLow.setNumSteps(stepCount);
@@ -112,7 +111,7 @@ void setup()
     lidarConfigLow.setThresMode(1);
     lidarConfigLow.setThreshold(1000);
     lidarConfigLow.setThresholdRange(500);
-    sensorConfigLow.setPriorityLevel(4);
+    lidarConfigLow.setPriorityLevel(4);
 
     // Set sequencer step values
     for (int i = 0; i < stepCount; i++)
@@ -125,7 +124,7 @@ void setup()
 
     // Initialise output handlers for dynamic output triggering
     sensorHandlerLow.setOutput(&synth);
-    lidarHandlerLow.setOutput(&synth);
+    lidarHandlerLow.setOutput(&stepper);
     sensorHandlerLow.setProbWeight(75); // sets sequencer trail off decay contour
     lidarHandlerLow.setProbWeight(60);  // sets sequencer trail off decay contour
 
@@ -135,12 +134,14 @@ void setup()
     synth.setCarEnv(0.3, 0.3, 0.5, 0.3);
     synth.setModEnv(0.4, 0.1, 0.3, 0.1);
 
+    loadSettings(LittleFS);
     xTaskCreatePinnedToCore(audioTask, "audio", 8192, nullptr, configMAX_PRIORITIES - 1, nullptr, 1);
 }
 
 unsigned long lastSensorSend = 0;
 
 bool wasActive = false;
+uint32_t stepperClick = 0;
 
 void loop()
 {
@@ -154,6 +155,9 @@ void loop()
 
     sensor.read();
     lidar.read();
+
+    stepper.setBpm(metro.getBpm());
+    stepper.process(metro.clickSince(stepperClick));
     processTriggerRates();
     processGlobalActivations();
 
