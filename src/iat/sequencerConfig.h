@@ -162,7 +162,7 @@ class SequencerConfig
 
     void setMode(uint8_t value)
     {
-        if (value > 0 && value < 3)
+        if (value <= 2)
             mode = value;
     }
 

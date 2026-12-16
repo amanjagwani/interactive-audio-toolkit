@@ -115,11 +115,11 @@ inline void sendMessage(JsonDocument &doc)
 inline void buildDeviceDescriptor(JsonDocument &doc, const char *macAddress, const char *deviceName)
 {
     doc["type"] = "connectedDevices";
-    JsonObject pcb = doc["data"].to<JsonArray>().add<JsonObject>();
-    pcb["macAddress"] = macAddress;
-    pcb["customName"] = deviceName;
+    JsonObject device = doc["data"].to<JsonArray>().add<JsonObject>();
+    device["macAddress"] = macAddress;
+    device["customName"] = deviceName;
 
-    JsonArray sensors = pcb["sensors"].to<JsonArray>();
+    JsonArray sensors = device["sensors"].to<JsonArray>();
     for (auto &pair : sensorMap)
     {
         Sensor *sensor = pair.second;
@@ -127,15 +127,21 @@ inline void buildDeviceDescriptor(JsonDocument &doc, const char *macAddress, con
         s["sensorId"] = sensor->getSensorId();
         s["sensorType"] = sensor->getType();
         s["fullScale"] = sensor->getFullScale();
+        s["isEnabled"] = sensor->isEnabled;
         JsonArray seqIds = s["seqIds"].to<JsonArray>();
+        JsonArray enabledSeqIds = s["enabledSeqIds"].to<JsonArray>();
         for (SequencerConfig *sc : {&sensor->lowSeq, &sensor->midSeq, &sensor->highSeq,
                                     &sensor->lowSeq2, &sensor->midSeq2, &sensor->highSeq2})
         {
             seqIds.add(sc->getSeqId());
+            if (sc->getTrigEnable())
+            {
+                enabledSeqIds.add(sc->getSeqId());
+            }
         }
     }
 
-    JsonArray outputs = pcb["outputs"].to<JsonArray>();
+    JsonArray outputs = device["outputs"].to<JsonArray>();
     for (auto &pair : outputMap)
     {
         JsonObject o = outputs.add<JsonObject>();
@@ -248,6 +254,27 @@ inline void processDeviceTriggerRate(unsigned long currentTime)
         doc["deviceCooldown"] = d.cooldown;
         doc["deviceAutoplay"] = d.autoPlay;
         sendMessage(doc);
+    }
+}
+
+inline void processTriggers()
+{
+    for (auto &pair : sensorMap)
+    {
+        Sensor *sensor = pair.second;
+        SequencerConfig *seqConfigs[6] = {
+            &sensor->lowSeq, &sensor->midSeq, &sensor->highSeq,
+            &sensor->lowSeq2, &sensor->midSeq2, &sensor->highSeq2};
+        OutputHandler *outputHandlers[6] = {
+            &sensor->lowHandler, &sensor->midHandler, &sensor->highHandler,
+            &sensor->lowHandler2, &sensor->midHandler2, &sensor->highHandler2};
+
+        for (int i = 0; i < 6; i++)
+        {
+            seqConfigs[i]->setTrigger();
+            outputHandlers[i]->enableOutputTriggering();
+            outputHandlers[i]->renderStepProbability();
+        }
     }
 }
 

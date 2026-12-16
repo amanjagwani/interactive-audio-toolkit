@@ -509,11 +509,13 @@ const GlobalProcessing = () => {
                   {connectedDevices.map((device) => (
                     <div key={device.macAddress}>
                       <h5>{displayDeviceName(device)}</h5>
-                      {device.sensors.map((sensor) => (
+                      {device.sensors
+                        .filter((sensor) => sensor.isEnabled)
+                        .map((sensor) => (
                         <div key={sensor.sensorId}>
                           <strong>{sensor.sensorId}</strong>
                           <ul>
-                            {sensor.seqIds.map((threshold) => (
+                            {sensor.enabledSeqIds.map((threshold) => (
                               <li key={threshold}>
                                 <Form.Check
                                   type="checkbox"
@@ -698,11 +700,13 @@ const GlobalProcessing = () => {
                   {connectedDevices.map((device) => (
                     <div key={device.macAddress}>
                       <h5>{displayDeviceName(device)}</h5>
-                      {device.sensors.map((sensor) => (
+                      {device.sensors
+                        .filter((sensor) => sensor.isEnabled)
+                        .map((sensor) => (
                         <div key={sensor.sensorId}>
                           <strong>{sensor.sensorId}</strong>
                           <ul>
-                            {sensor.seqIds.map((threshold) => (
+                            {sensor.enabledSeqIds.map((threshold) => (
                               <li key={threshold}>
                                 <Form.Check
                                   type="checkbox"

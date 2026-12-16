@@ -169,11 +169,5 @@ void loop()
         Serial.println(active ? "Sequencer active" : "Sequencer idle");
     }
 
-    // Enable dynamic triggering of sequencer from sensor thresholds
-    sensorConfigLow.setTrigger();
-    sensorHandlerLow.enableOutputTriggering();
-    sensorHandlerLow.renderStepProbability();
-    lidarConfigLow.setTrigger();
-    lidarHandlerLow.enableOutputTriggering();
-    lidarHandlerLow.renderStepProbability();
+    processTriggers();
 }
